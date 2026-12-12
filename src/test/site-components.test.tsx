@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CareerForm, ContactForm } from "@/components/site/Forms";
 import { Intro } from "@/components/site/Intro";
+import { SafeImage } from "@/components/site/SafeImage";
 
 describe("Intro", () => {
   beforeEach(() => {
@@ -99,5 +100,14 @@ describe("CareerForm", () => {
       "Your application couldn't be sent. Please try again.",
     );
     expect(screen.getByRole("button", { name: "Submit Application" })).not.toBeDisabled();
+  });
+});
+
+describe("SafeImage", () => {
+  it("hides an image element when loading fails", () => {
+    render(<SafeImage src="/missing.webp" alt="Decorative" />);
+    const img = screen.getByAltText("Decorative");
+    fireEvent.error(img);
+    expect(screen.queryByAltText("Decorative")).not.toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { SafeImage } from "./SafeImage";
 
 export function Reveal({
   children,
@@ -69,7 +70,7 @@ export function PageHero({
   return (
     <section className="relative overflow-hidden border-b border-border pt-36 pb-20">
       {image && (
-        <img
+        <SafeImage
           src={image}
           alt=""
           className="absolute inset-0 h-full w-full object-cover opacity-30"

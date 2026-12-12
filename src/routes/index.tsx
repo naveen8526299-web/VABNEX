@@ -1,5 +1,5 @@
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import {
   CTA,
   LabShowcase,
@@ -9,6 +9,7 @@ import {
   TechGrid,
 } from "@/components/site/Sections";
 import { Reveal, SectionHeading } from "@/components/site/Reveal";
+import { SafeImage } from "@/components/site/SafeImage";
 import { images, values } from "@/lib/content";
 import { pageHead } from "@/lib/seo";
 
@@ -24,13 +25,27 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 function useCan3D() {
   const [ok, setOk] = useState(false);
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
     const c = document.createElement("canvas");
     const gl = c.getContext("webgl2") || c.getContext("webgl");
-    setOk(!reduce && !!gl);
+    if (gl) {
+      setOk(true);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    }
   }, []);
   return ok;
 }
@@ -39,7 +54,7 @@ function Hero() {
   const can3D = useCan3D();
   return (
     <section className="relative flex min-h-[100svh] items-center overflow-hidden">
-      <img
+      <SafeImage
         src={images.hero}
         alt=""
         fetchPriority="high"
@@ -49,12 +64,14 @@ function Hero() {
       />
       <div className="absolute inset-0 bg-linear-to-r from-background via-background/80 to-background/30" />
       <div className="grid-bg absolute inset-0 opacity-30" />
-      <div className="absolute inset-0 md:left-1/3" aria-hidden="true">
+      <div className="absolute inset-0 opacity-45 md:left-1/3 md:opacity-100" aria-hidden="true">
         <ClientOnly>
           {can3D && (
-            <Suspense fallback={null}>
-              <HeroScene />
-            </Suspense>
+            <SceneErrorBoundary>
+              <Suspense fallback={null}>
+                <HeroScene />
+              </Suspense>
+            </SceneErrorBoundary>
           )}
         </ClientOnly>
       </div>
@@ -62,7 +79,7 @@ function Hero() {
         <p className="mb-6 text-xs font-medium uppercase tracking-[0.4em] text-accent animate-fade-up">
           Building the Next Generation.
         </p>
-        <h1 className="text-6xl font-bold leading-[0.95] tracking-tight sm:text-7xl md:text-8xl lg:text-9xl animate-fade-up">
+        <h1 className="text-[2.5rem] font-bold leading-[0.95] tracking-tight sm:text-7xl md:text-8xl lg:text-9xl animate-fade-up">
           ENGINEERING
           <br />
           <span className="text-gradient">THE FUTURE.</span>
@@ -126,14 +143,16 @@ function About() {
         </Link>
       </div>
       <Reveal className="relative">
-        <img
-          src={images.ai}
-          alt="AI research environment with holographic neural network"
-          loading="lazy"
-          width={1600}
-          height={900}
-          className="aspect-[4/5] w-full rounded-3xl object-cover ring-1 ring-border"
-        />
+        <div className="aspect-[4/5] w-full overflow-hidden rounded-3xl bg-linear-to-br from-secondary to-deep ring-1 ring-border">
+          <SafeImage
+            src={images.ai}
+            alt="AI research environment with holographic neural network"
+            loading="lazy"
+            width={1600}
+            height={900}
+            className="h-full w-full object-cover"
+          />
+        </div>
         <div className="absolute -bottom-6 -left-6 hidden rounded-2xl border border-border bg-card/90 p-6 backdrop-blur md:block">
           <p className="text-xs uppercase tracking-widest text-accent">Core values</p>
           <p className="mt-2 max-w-60 text-sm text-muted-foreground">{values.join(" · ")}</p>

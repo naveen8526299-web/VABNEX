@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHero } from "@/components/site/Reveal";
+import { SafeImage } from "@/components/site/SafeImage";
 import { CTA, StatusBadge } from "@/components/site/Sections";
 import { projects } from "@/lib/content";
 import { pageHead } from "@/lib/seo";
@@ -30,6 +31,9 @@ export const Route = createFileRoute("/projects/$slug")({
 function ProjectPage() {
   const { project: p } = Route.useLoaderData();
   const [active, setActive] = useState(0);
+  useEffect(() => {
+    setActive(0);
+  }, [p.slug]);
   const rows = [
     ["Problem being addressed", p.problem],
     ["Proposed solution", p.solution],
@@ -39,8 +43,8 @@ function ProjectPage() {
       <PageHero eyebrow={p.tagline} title={p.name} intro={p.overview} image={p.gallery[0]} />
       <section className="mx-auto grid max-w-7xl gap-12 px-6 py-24 lg:grid-cols-[2fr_1fr]">
         <div>
-          <div className="overflow-hidden rounded-2xl ring-1 ring-border">
-            <img
+          <div className="overflow-hidden rounded-2xl bg-linear-to-br from-secondary to-deep ring-1 ring-border">
+            <SafeImage
               src={p.gallery[active]}
               alt={`${p.name} gallery image ${active + 1}`}
               width={1600}
@@ -57,9 +61,14 @@ function ProjectPage() {
                 aria-selected={active === i}
                 aria-label={`Show image ${i + 1}`}
                 onClick={() => setActive(i)}
-                className={`w-28 overflow-hidden rounded-lg ring-2 transition ${active === i ? "ring-accent" : "ring-transparent opacity-60 hover:opacity-100"}`}
+                className={`w-28 overflow-hidden rounded-lg bg-linear-to-br from-secondary to-deep ring-2 transition ${active === i ? "ring-accent" : "ring-transparent opacity-60 hover:opacity-100"}`}
               >
-                <img src={g} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+                <SafeImage
+                  src={g}
+                  alt=""
+                  loading="lazy"
+                  className="aspect-[16/9] w-full object-cover"
+                />
               </button>
             ))}
           </div>

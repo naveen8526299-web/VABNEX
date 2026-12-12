@@ -18,11 +18,17 @@ export function Header() {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled || open ? "border-b border-border bg-deep/80 backdrop-blur-xl" : "bg-transparent",
+        open
+          ? "border-b border-border bg-deep/95 backdrop-blur-xl"
+          : scrolled
+            ? "border-b border-border bg-deep/80 backdrop-blur-xl"
+            : "bg-transparent",
       )}
     >
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-6 py-4">
-        <Logo />
+        <div onClick={() => setOpen(false)}>
+          <Logo />
+        </div>
         <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">
           {navLinks.map((l) => (
             <Link
@@ -54,7 +60,10 @@ export function Header() {
         </div>
       </div>
       {open && (
-        <nav className="border-t border-border px-6 pb-6 xl:hidden" aria-label="Mobile">
+        <nav
+          className="min-h-[calc(100dvh-4.5rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-deep/95 px-6 pb-8 xl:hidden"
+          aria-label="Mobile"
+        >
           {navLinks.map((l) => (
             <Link
               key={l.to}

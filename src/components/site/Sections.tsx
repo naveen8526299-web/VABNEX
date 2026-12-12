@@ -21,6 +21,7 @@ import {
   type Tech,
 } from "@/lib/content";
 import { Reveal, SectionHeading } from "./Reveal";
+import { SafeImage } from "./SafeImage";
 
 const icons = {
   brain: Brain,
@@ -148,8 +149,8 @@ export function ProjectGrid() {
             params={{ slug: p.slug }}
             className="card-border group block overflow-hidden rounded-2xl bg-card"
           >
-            <div className="aspect-[16/9] overflow-hidden">
-              <img
+            <div className="aspect-[16/9] overflow-hidden bg-linear-to-br from-secondary to-deep">
+              <SafeImage
                 src={p.gallery[0]}
                 alt={`${p.name} concept visual`}
                 loading="lazy"
@@ -226,8 +227,8 @@ export function LabShowcase() {
           title="Where prototypes take shape."
           intro="A look inside the kind of space we're building toward: workstations, holographic interfaces, robotics and AI visualisation."
         />
-        <Reveal className="relative mt-14 aspect-[16/10] overflow-hidden rounded-3xl ring-1 ring-border md:aspect-[16/8]">
-          <img
+        <Reveal className="relative mt-14 aspect-[16/10] overflow-hidden rounded-3xl bg-linear-to-br from-secondary to-deep ring-1 ring-border md:aspect-[16/8]">
+          <SafeImage
             src={images.lab}
             alt="Futuristic innovation laboratory with glass workstations and robotics"
             loading="lazy"
