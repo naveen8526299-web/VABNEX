@@ -21,10 +21,17 @@ export function LogoMark({ className, mono }: { className?: string; mono?: "whit
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link to="/" className={cn("flex items-center gap-2.5", className)} aria-label="VABNEX Innovations home">
+    <Link
+      to="/"
+      className={cn("flex items-center gap-2.5", className)}
+      aria-label="VABNEX Innovations home"
+    >
       <LogoMark />
       <span className="font-display text-lg font-semibold tracking-[0.18em]">
-        VABNEX<span className="ml-1.5 hidden text-xs font-normal tracking-[0.3em] text-muted-foreground sm:inline">INNOVATIONS</span>
+        VABNEX
+        <span className="ml-1.5 hidden text-xs font-normal tracking-[0.3em] text-muted-foreground sm:inline">
+          INNOVATIONS
+        </span>
       </span>
     </Link>
   );

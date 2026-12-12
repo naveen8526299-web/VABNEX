@@ -8,7 +8,12 @@ export function pageHead(title: string, description: string, path: string, image
     { property: "og:type", content: "website" },
     { property: "og:url", content: path },
     { name: "twitter:card", content: "summary_large_image" },
-    ...(image && image.startsWith("https://") ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+    ...(image && image.startsWith("https://")
+      ? [
+          { property: "og:image", content: image },
+          { name: "twitter:image", content: image },
+        ]
+      : []),
   ];
   return { meta, links: [{ rel: "canonical", href: path }] };
 }
