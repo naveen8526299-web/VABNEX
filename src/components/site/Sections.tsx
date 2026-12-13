@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
-import { useRef, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import {
   images,
   processSteps,
@@ -139,40 +139,70 @@ export function StatusBadge({ status }: { status: ProjectStatus }) {
   );
 }
 
-export function ProjectGrid() {
+export function ProjectGrid({ filterable = false }: { filterable?: boolean }) {
+  const [stage, setStage] = useState<"All" | ProjectStatus>("All");
+  const stages: readonly ("All" | ProjectStatus)[] = ["All", "Concept", "Research", "Prototype"];
+  const visible = stage === "All" ? projects : projects.filter((p) => p.status === stage);
+
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      {projects.map((p, i) => (
-        <Reveal key={p.slug} delay={i * 80}>
-          <Link
-            to="/projects/$slug"
-            params={{ slug: p.slug }}
-            className="card-border group block overflow-hidden rounded-2xl bg-card"
-          >
-            <div className="aspect-[16/9] overflow-hidden bg-linear-to-br from-secondary to-deep">
-              <SafeImage
-                src={p.gallery[0]}
-                alt={`${p.name} concept visual`}
-                loading="lazy"
-                width={1600}
-                height={900}
-                className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-              />
-            </div>
-            <div className="p-7">
-              <div className="flex items-center justify-between gap-4">
-                <h3 className="text-2xl font-semibold">{p.name}</h3>
-                <StatusBadge status={p.status} />
+    <div>
+      {filterable && (
+        <div
+          className="mb-10 flex flex-wrap gap-2"
+          role="tablist"
+          aria-label="Filter projects by stage"
+        >
+          {stages.map((s) => (
+            <button
+              key={s}
+              type="button"
+              role="tab"
+              aria-selected={stage === s}
+              onClick={() => setStage(s)}
+              className={`rounded-full px-4 py-2 text-xs font-medium transition ${
+                stage === s
+                  ? "bg-primary text-primary-foreground glow"
+                  : "border border-border bg-card text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="grid gap-6 md:grid-cols-2">
+        {visible.map((p, i) => (
+          <Reveal key={p.slug} delay={i * 80}>
+            <Link
+              to="/projects/$slug"
+              params={{ slug: p.slug }}
+              className="card-border group block overflow-hidden rounded-2xl bg-card"
+            >
+              <div className="aspect-[16/9] overflow-hidden bg-linear-to-br from-secondary to-deep">
+                <SafeImage
+                  src={p.gallery[0]}
+                  alt={`${p.name} concept visual`}
+                  loading="lazy"
+                  width={1600}
+                  height={900}
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
               </div>
-              <p className="mt-3 text-sm text-muted-foreground">{p.overview}</p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm text-accent">
-                Learn More{" "}
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </span>
-            </div>
-          </Link>
-        </Reveal>
-      ))}
+              <div className="p-7">
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className="text-2xl font-semibold">{p.name}</h3>
+                  <StatusBadge status={p.status} />
+                </div>
+                <p className="mt-3 text-sm text-muted-foreground">{p.overview}</p>
+                <span className="mt-5 inline-flex items-center gap-2 text-sm text-accent">
+                  Learn More{" "}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </Link>
+          </Reveal>
+        ))}
+      </div>
     </div>
   );
 }

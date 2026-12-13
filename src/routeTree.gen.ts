@@ -19,6 +19,8 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TechnologiesRouteImport } from './routes/technologies'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
+import { Route as ApiSubmissionsRouteImport } from './routes/api.submissions'
 import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 import { Route as TechnologiesIndexRouteImport } from './routes/technologies.index'
@@ -74,6 +76,16 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSubmissionsRoute = ApiSubmissionsRouteImport.update({
+  id: '/api/submissions',
+  path: '/api/submissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -106,6 +118,8 @@ export interface FileRoutesByFullPath {
   '/team': typeof TeamRoute
   '/technologies': typeof TechnologiesRouteWithChildren
   '/terms': typeof TermsRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/submissions': typeof ApiSubmissionsRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/technologies/$slug': typeof TechnologiesSlugRoute
   '/projects/': typeof ProjectsIndexRoute
@@ -120,6 +134,8 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/submissions': typeof ApiSubmissionsRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/technologies/$slug': typeof TechnologiesSlugRoute
   '/projects': typeof ProjectsIndexRoute
@@ -137,6 +153,8 @@ export interface FileRoutesById {
   '/team': typeof TeamRoute
   '/technologies': typeof TechnologiesRouteWithChildren
   '/terms': typeof TermsRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/submissions': typeof ApiSubmissionsRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/technologies/$slug': typeof TechnologiesSlugRoute
   '/projects/': typeof ProjectsIndexRoute
@@ -155,6 +173,8 @@ export interface FileRouteTypes {
     | '/team'
     | '/technologies'
     | '/terms'
+    | '/api/health'
+    | '/api/submissions'
     | '/projects/$slug'
     | '/technologies/$slug'
     | '/projects/'
@@ -169,6 +189,8 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/team'
     | '/terms'
+    | '/api/health'
+    | '/api/submissions'
     | '/projects/$slug'
     | '/technologies/$slug'
     | '/projects'
@@ -185,6 +207,8 @@ export interface FileRouteTypes {
     | '/team'
     | '/technologies'
     | '/terms'
+    | '/api/health'
+    | '/api/submissions'
     | '/projects/$slug'
     | '/technologies/$slug'
     | '/projects/'
@@ -202,6 +226,8 @@ export interface RootRouteChildren {
   TeamRoute: typeof TeamRoute
   TechnologiesRoute: typeof TechnologiesRouteWithChildren
   TermsRoute: typeof TermsRoute
+  ApiHealthRoute: typeof ApiHealthRoute
+  ApiSubmissionsRoute: typeof ApiSubmissionsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -276,6 +302,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/submissions': {
+      id: '/api/submissions'
+      path: '/api/submissions'
+      fullPath: '/api/submissions'
+      preLoaderRoute: typeof ApiSubmissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/': {
       id: '/projects/'
       path: '/'
@@ -346,6 +386,8 @@ const rootRouteChildren: RootRouteChildren = {
   TeamRoute: TeamRoute,
   TechnologiesRoute: TechnologiesRouteWithChildren,
   TermsRoute: TermsRoute,
+  ApiHealthRoute: ApiHealthRoute,
+  ApiSubmissionsRoute: ApiSubmissionsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -20,7 +20,7 @@ export const Route = createFileRoute("/projects/")({
         image={images.lab}
       />
       <section className="mx-auto max-w-7xl px-6 py-24">
-        <ProjectGrid />
+        <ProjectGrid filterable />
       </section>
       <CTA />
     </>

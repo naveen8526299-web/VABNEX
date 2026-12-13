@@ -65,6 +65,56 @@ describe("ContactForm", () => {
     );
     expect(screen.getByRole("button", { name: "Send Message" })).not.toBeDisabled();
   });
+
+  it("submits through /api/submissions and records a local backup receipt when storage succeeds", async () => {
+    const store = new Map<string, string>();
+    const storageStub = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, val: string) => void store.set(key, val),
+      removeItem: (key: string) => void store.delete(key),
+      clear: () => store.clear(),
+    };
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: true, id: "12345678-abcd" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+
+    try {
+      vi.stubGlobal("fetch", fetchMock);
+      vi.stubGlobal("localStorage", storageStub);
+      render(<ContactForm />);
+
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+
+      fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Grace Hopper" } });
+      fireEvent.change(screen.getByLabelText("Email"), { target: { value: "grace@example.com" } });
+      fireEvent.change(screen.getByLabelText("Subject"), {
+        target: { value: "Compiler Research" },
+      });
+      fireEvent.change(screen.getByLabelText("Message"), {
+        target: { value: "Exploring collaboration with VABNEX Labs." },
+      });
+
+      await act(async () => {
+        fireEvent.submit(screen.getByRole("button", { name: "Send Message" }).closest("form")!);
+      });
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/submissions",
+        expect.objectContaining({ method: "POST" }),
+      );
+      expect(screen.getByRole("status")).toHaveTextContent("Ref: 12345678");
+      const saved = JSON.parse(storageStub.getItem("vx-submissions") ?? "[]") as { id: string }[];
+      expect(saved).toHaveLength(1);
+      expect(saved[0]?.id).toBe("12345678-abcd");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe("CareerForm", () => {

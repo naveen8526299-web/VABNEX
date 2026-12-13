@@ -1,15 +1,9 @@
-import hero from "@/assets/hero.webp.asset.json";
-import ai from "@/assets/ai.webp.asset.json";
-import robotics from "@/assets/robotics.webp.asset.json";
-import lab from "@/assets/lab.webp.asset.json";
-import secure from "@/assets/secure.webp.asset.json";
-
 export const images = {
-  hero: hero.url,
-  ai: ai.url,
-  robotics: robotics.url,
-  lab: lab.url,
-  secure: secure.url,
+  hero: "/images/hero.jpg",
+  ai: "/images/ai.jpg",
+  robotics: "/images/robotics.jpg",
+  lab: "/images/lab.jpg",
+  secure: "/images/secure.jpg",
 };
 
 export const navLinks = [
@@ -38,7 +32,7 @@ export const technologies: Tech[] = [
     slug: "ai",
     name: "VABNEX AI",
     icon: "brain",
-    image: ai.url,
+    image: images.ai,
     short: "Artificial intelligence, machine learning, intelligent applications.",
     description:
       "A planned focus on applied AI: models and tools that help people understand data, predict outcomes and automate repetitive decisions responsibly.",
@@ -48,7 +42,7 @@ export const technologies: Tech[] = [
     slug: "software",
     name: "VABNEX Software",
     icon: "code",
-    image: lab.url,
+    image: images.lab,
     short: "Software engineering, web platforms, mobile applications, SaaS.",
     description:
       "A planned focus on dependable software: web platforms, mobile apps and SaaS products engineered for clarity, speed and scale.",
@@ -58,7 +52,7 @@ export const technologies: Tech[] = [
     slug: "robotics",
     name: "VABNEX Robotics",
     icon: "bot",
-    image: robotics.url,
+    image: images.robotics,
     short: "Robotics, IoT, embedded systems, intelligent automation.",
     description:
       "A planned focus on the physical world: sensors, embedded systems and robotics that connect software intelligence to real devices.",
@@ -68,7 +62,7 @@ export const technologies: Tech[] = [
     slug: "secure",
     name: "VABNEX Secure",
     icon: "shield",
-    image: secure.url,
+    image: images.secure,
     short: "Cybersecurity, privacy, digital trust, security engineering.",
     description:
       "A planned focus on digital trust: security-first engineering, privacy by design and practical protection for people and data.",
@@ -78,7 +72,7 @@ export const technologies: Tech[] = [
     slug: "labs",
     name: "VABNEX Labs",
     icon: "flask",
-    image: lab.url,
+    image: images.lab,
     short: "Research, experimentation, prototypes, emerging technologies.",
     description:
       "Our experimentation space for research, rapid prototypes and emerging technologies before they become products.",
@@ -88,7 +82,7 @@ export const technologies: Tech[] = [
     slug: "learning",
     name: "VABNEX Learning",
     icon: "grad",
-    image: ai.url,
+    image: images.ai,
     short: "Educational technology, digital learning, student innovation.",
     description:
       "A planned focus on education technology and student innovation — helping the next generation learn by building.",
@@ -122,7 +116,7 @@ export const projects: Project[] = [
     solution:
       "A digital 'twin' of a student's skills compared against role requirements, with a personalised preparation roadmap.",
     stack: ["Machine learning", "React", "Python", "Cloud database"],
-    gallery: [ai.url, lab.url],
+    gallery: [images.ai, images.lab],
   },
   {
     slug: "sparsh-kavach",
@@ -135,7 +129,7 @@ export const projects: Project[] = [
     solution:
       "A lightweight wearable combining motion and location sensors with intelligent alerts sent to caregivers.",
     stack: ["IoT sensors", "Embedded C", "Mobile app", "Alerting service"],
-    gallery: [robotics.url, secure.url],
+    gallery: [images.robotics, images.secure],
   },
   {
     slug: "water-anomaly-detection",
@@ -149,7 +143,7 @@ export const projects: Project[] = [
     solution:
       "Sensor readings analysed by anomaly-detection models to flag unusual patterns early for review.",
     stack: ["Anomaly detection", "Time-series analysis", "IoT", "Dashboards"],
-    gallery: [lab.url, ai.url],
+    gallery: [images.lab, images.ai],
   },
   {
     slug: "attendanceguard",
@@ -162,7 +156,7 @@ export const projects: Project[] = [
     solution:
       "A platform that tracks attendance, forecasts thresholds and helps students plan ahead.",
     stack: ["Web app", "TypeScript", "Cloud database", "Notifications"],
-    gallery: [secure.url, lab.url],
+    gallery: [images.secure, images.lab],
   },
 ];
 

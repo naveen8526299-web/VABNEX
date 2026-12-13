@@ -1,22 +1,56 @@
 import { useRef, useState, type FormEvent } from "react";
-import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { interestAreas } from "@/lib/content";
+import { careerSchema, contactSchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
 const field =
   "w-full rounded-lg border border-input bg-background/60 px-4 py-3 text-sm outline-hidden transition focus:border-accent focus:ring-2 focus:ring-ring/40";
 type Status = { kind: "idle" | "sending" | "done" | "error"; msg?: string };
 
-async function submitSupabaseRow(
-  insert: () => PromiseLike<{ error: unknown }>,
-  errorMessage: string,
-): Promise<string | null> {
+const LOCAL_BACKUP_KEY = "vx-submissions";
+
+function saveLocalSubmissionBackup(kind: "contact" | "career", id: string, summary: string) {
   try {
-    const { error } = await insert();
-    return error ? errorMessage : null;
+    const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+    const prev = raw ? (JSON.parse(raw) as unknown[]) : [];
+    const next = [...prev.slice(-9), { id, kind, summary, savedAt: new Date().toISOString() }];
+    localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(next));
   } catch {
-    return errorMessage;
+    // Ignore storage quota or SSR/private mode failures.
+  }
+}
+
+async function submitWithBackup(
+  kind: "contact" | "career",
+  payload: Record<string, unknown>,
+  fallbackInsert: () => PromiseLike<{ error: unknown }>,
+  errorMessage: string,
+): Promise<{ errorMsg: string | null; referenceId?: string }> {
+  try {
+    if (typeof fetch === "function") {
+      const response = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind, payload }),
+      });
+      if (response.ok) {
+        const result = (await response.json()) as { id?: string };
+        return { errorMsg: null, ...(result.id ? { referenceId: result.id } : {}) };
+      }
+      if (response.status !== 503 && response.status !== 404) {
+        return { errorMsg: errorMessage };
+      }
+    }
+  } catch {
+    // Fall back to direct Supabase client when API route is unavailable.
+  }
+
+  try {
+    const { error } = await fallbackInsert();
+    return { errorMsg: error ? errorMessage : null };
+  } catch {
+    return { errorMsg: errorMessage };
   }
 }
 
@@ -72,14 +106,6 @@ function Result({ s }: { s: Status }) {
   return null;
 }
 
-const contactSchema = z.object({
-  name: z.string().trim().min(1, "Please enter your name").max(100),
-  email: z.string().trim().email("Please enter a valid email").max(255),
-  organization: z.string().trim().max(150),
-  subject: z.string().trim().min(1, "Please add a subject").max(200),
-  message: z.string().trim().min(10, "Please write at least 10 characters").max(5000),
-});
-
 export function ContactForm() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -100,7 +126,9 @@ export function ContactForm() {
     }
     setStatus({ kind: "sending" });
     const { organization, ...rest } = parsed.data;
-    const errorMsg = await submitSupabaseRow(
+    const { errorMsg, referenceId } = await submitWithBackup(
+      "contact",
+      parsed.data,
       () =>
         supabase.from("contact_messages").insert({ ...rest, organization: organization || null }),
       "Your message couldn't be sent. Please try again.",
@@ -109,10 +137,15 @@ export function ContactForm() {
       setStatus({ kind: "error", msg: errorMsg });
       return;
     }
+    if (referenceId) {
+      saveLocalSubmissionBackup("contact", referenceId, parsed.data.subject);
+    }
     form.reset();
     setStatus({
       kind: "done",
-      msg: "Thank you — your message has been received. We'll get back to you.",
+      msg: referenceId
+        ? `Thank you — your message has been received and backed up (Ref: ${referenceId.slice(0, 8)}). We'll get back to you.`
+        : "Thank you — your message has been received. We'll get back to you.",
     });
   }
   return (
@@ -143,18 +176,6 @@ export function ContactForm() {
   );
 }
 
-const careerSchema = z.object({
-  name: z.string().trim().min(1, "Please enter your name").max(100),
-  email: z.string().trim().email("Please enter a valid email").max(255),
-  skills: z.string().trim().min(2, "Tell us your key skills").max(1000),
-  area_of_interest: z.string().min(1, "Choose an area"),
-  portfolio_url: z.union([
-    z.literal(""),
-    z.string().trim().url("Enter a full link, e.g. https://…").max(500),
-  ]),
-  message: z.string().trim().max(5000),
-});
-
 export function CareerForm() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -175,7 +196,9 @@ export function CareerForm() {
     }
     setStatus({ kind: "sending" });
     const d = parsed.data;
-    const errorMsg = await submitSupabaseRow(
+    const { errorMsg, referenceId } = await submitWithBackup(
+      "career",
+      d,
       () =>
         supabase
           .from("career_applications")
@@ -186,10 +209,15 @@ export function CareerForm() {
       setStatus({ kind: "error", msg: errorMsg });
       return;
     }
+    if (referenceId) {
+      saveLocalSubmissionBackup("career", referenceId, d.area_of_interest);
+    }
     form.reset();
     setStatus({
       kind: "done",
-      msg: "Thank you — your interest has been recorded. We'll reach out when a matching opportunity opens.",
+      msg: referenceId
+        ? `Thank you — your interest has been recorded and backed up (Ref: ${referenceId.slice(0, 8)}). We'll reach out when a matching opportunity opens.`
+        : "Thank you — your interest has been recorded. We'll reach out when a matching opportunity opens.",
     });
   }
   return (
